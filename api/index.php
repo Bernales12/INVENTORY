@@ -108,6 +108,26 @@ nav button{flex-direction:column;gap:2px;font-size:11px;padding:6px 8px;min-widt
 }
 .sl{max-height:min(62vh,540px);overflow-y:auto}.sl th{position:sticky;top:0;background:var(--card);z-index:1}
 @media(max-width:720px){nav{overflow:visible}nav button{flex:1 1 0;min-width:0;padding:6px 2px;font-size:10.5px}}
+/* ---- Mobile auto-fit: tables become cards ---- */
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+.app{min-height:100dvh}main.lg{min-height:100dvh}
+@media(max-width:720px){
+.sc table,.sc tbody{display:block;width:100%}
+.sc tr{display:block;padding:10px 2px;border-bottom:1px solid var(--line)}
+.sc tr.hd,.sc tr[hidden]{display:none}
+.sc td{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;border:0;padding:4px 2px;text-align:right}
+.sc td::before{content:attr(data-label);flex:none;text-align:left;color:var(--mut);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.sc td:not([data-label])::before{content:none}
+.sc td:not([data-label]){justify-content:flex-end}
+.sc td:first-child{display:block;text-align:left;font-weight:700;padding-bottom:6px}
+.sc td:first-child::before{content:none}
+.sc td input{max-width:100%}
+tr:hover td{background:none}
+.bar span:first-child{width:90px}.bar span:last-child{white-space:nowrap}
+.card{overflow-wrap:anywhere}
+.sl{max-height:min(70vh,560px)}
+}
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="app"><nav id="nav" aria-label="Main"></nav><main id="main" tabindex="-1"></main></div>
@@ -342,9 +362,13 @@ if(a.length<6)return toast('New password must be at least 6 characters.');if(a!=
 if(!await run(db.auth.signInWithPassword({email:user.email,password:o})))return;
 if(await run(db.auth.updateUser({password:a}))){toast('Password changed.');draw()}}
 
+/* ---- Mobile: give every table cell a label so rows can show as cards ---- */
+function lbl(){document.querySelectorAll('table').forEach(t=>{const h=[...t.querySelectorAll('th')].map(x=>x.querySelector('.sr')?'':x.textContent.trim());
+t.querySelectorAll('tr').forEach(r=>{if(r.querySelector('th'))r.classList.add('hd');[...r.children].forEach((c,i)=>{if(c.tagName==='TD'&&h[i])c.dataset.label=h[i]})})})}
+
 function draw(){if(!user){loginView();return}document.getElementById('nav').style.display='';document.getElementById('main').className='';const T=[['dash','Dashboard','Home','home'],['inv','Inventory','Stock','box'],['rs','Restock','Restock','refresh'],['ord','Sales','Sales','cart'],['cash','Cash & Withdrawals','Cash','wallet'],['set','Settings','Settings','gear']];
 document.getElementById('nav').innerHTML='<h1>'+ic('cart')+'<span>Tindahan<small>POS &amp; Inventory</small></span></h1>'+T.map(t=>'<button '+(tab==t[0]?'class="on" aria-current="page"':'')+' aria-label="'+esc(t[1])+'" onclick="go(\''+t[0]+'\')">'+ic(t[3])+'<span class="d">'+esc(t[1])+'</span><span class="m">'+t[2]+'</span></button>').join('')+'<button class="so" aria-label="Sign out" onclick="signOut()" style="margin-top:auto">'+ic('out')+'<span class="d">Sign Out</span><span class="m">Exit</span></button><div class="em">'+esc(uname(user.email))+'</div>';
-document.getElementById('main').innerHTML=({dash,inv,rs:rsv,ord,cash:cashv,set:setv})[tab]()+foot();if(tab=='cash'&&wd)preview();if(tab=='inv'||tab=='rs')filt(tab,qs[tab])}
+document.getElementById('main').innerHTML=({dash,inv,rs:rsv,ord,cash:cashv,set:setv})[tab]()+foot();lbl();if(tab=='cash'&&wd)preview();if(tab=='inv'||tab=='rs')filt(tab,qs[tab])}
 let why='';
 if(!window.APP_CONFIG)why='config.js was not found. Keep it in the same folder as index.html.';
 else if(!C.SUPABASE_URL||!C.SUPABASE_ANON_KEY||C.SUPABASE_URL.includes('YOUR-PROJECT')||C.SUPABASE_ANON_KEY.includes('YOUR-ANON'))why='config.js still has the placeholder values.';
